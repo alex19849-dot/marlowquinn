@@ -1,6 +1,6 @@
 import { get } from '@vercel/blob';
 
-const products = ['reality-book-hoodie', 'reality-book-shirt', 'reality-book-tote', 'reality-book-hoodie-v2', 'reality-book-shirt-v2', 'reality-book-tote-v2', 'butterfly-book-tote', 'butterfly-book-shirt', 'literary-moth-tote', 'literary-moth-shirt'];
+const products = ['reality-book-hoodie-v3', 'reality-book-shirt-v3', 'reality-book-tote-v3', 'reality-book-hoodie', 'reality-book-shirt', 'reality-book-tote', 'reality-book-hoodie-v2', 'reality-book-shirt-v2', 'reality-book-tote-v2', 'butterfly-book-tote', 'butterfly-book-shirt', 'literary-moth-tote', 'literary-moth-shirt'];
 const photos = new Set([...products.flatMap(product => ['editorial', 'detail'].map(view => `${product}-${view}.webp`)), 'ord-mug-editorial.webp', 'ord-mug-detail.webp', 'ord-mug-model.webp', 'ord-mug-wrap.png', 'reality-book-art.png']);
 
 export async function GET(_request: Request, { params }: { params: Promise<{ image: string }> }) {

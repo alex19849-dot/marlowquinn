@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MAX_TOTE_QUANTITY, TOTE_SLUG, getToteProduct, productSizes } from '@/lib/shop';
+import { MAX_TOTE_QUANTITY, TOTE_SLUG, getToteProduct, productSizes, productImagePrefix, SHOP_URL } from '@/lib/shop';
 import { money } from '@/lib/basket';
 import { useBasket } from './BasketProvider';
 
@@ -9,6 +9,10 @@ export default function ToteCheckout({ enabled, productSlug = TOTE_SLUG, colour 
   const product = getToteProduct(productSlug)!;
   const sized = product.kind === 'shirt' || product.kind === 'hoodie';
   const [size, setSize] = useState('');
+  useEffect(() => {
+    const selected = new URLSearchParams(window.location.search).get('size');
+    if (selected && productSizes(productSlug).includes(selected)) setSize(selected);
+  }, [productSlug]);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
   const [added, setAdded] = useState(false);
@@ -20,6 +24,14 @@ export default function ToteCheckout({ enabled, productSlug = TOTE_SLUG, colour 
   }
   if (!enabled) return <div className="shop-launch"><p>This item is temporarily unavailable.</p><Link href="/shop" className="button-secondary">Explore the collection</Link></div>;
   return <form className="shop-launch tote-checkout product-purchase" onSubmit={add}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Product', name: product.name,
+      sku: product.slug, brand: { '@type': 'Brand', name: 'Marlow Quinn' },
+      image: SHOP_URL + '/shop/' + productImagePrefix(productSlug, colour) + '-' + (product.kind === 'mug' ? (product.imagePrefix === 'rainbow-plot-mug' ? 'editorial' : 'model') : 'detail') + '.webp',
+      offers: { '@type': 'Offer', url: SHOP_URL + '/shop/' + productSlug, priceCurrency: 'GBP',
+        price: (product.pricePence / 100).toFixed(2), availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition' },
+    }).replace(/</g, '\\u003c') }}/>
     <p className="tote-price">{money(product.pricePence)} <span>UK delivery included</span></p>
     {onColourChange && <fieldset className="colour-picker"><legend>Colour: {colour === 'black' ? 'Black' : 'White'}</legend>{(['black','white'] as const).map(value => <button key={value} type="button" className={'colour-option colour-' + value} aria-label={value === 'black' ? 'Choose black' : 'Choose white'} aria-pressed={colour === value} onClick={() => { onColourChange(value); setAdded(false); setMessage(''); }}><span/>{value === 'black' ? 'Black' : 'White'}</button>)}</fieldset>}
     <div className={'purchase-options' + (sized ? '' : ' one-option')}>

@@ -639,3 +639,34 @@ test('ORD mug sends its own two-sided artwork and £12.99 price to the white cer
   assert.equal(order.items[0].retailPrice, 12.99);
   assert.equal(shop.paidUnitPrice(p.slug, process.env[shop.MUG_PRODUCT.priceEnv]), null);
 });
+
+test('reality collection binds the exact artwork, garment, sizes and prices in a mixed basket', () => {
+  const products=shop.REALITY_PRODUCTS;
+  const supplier=load('src/lib/inkthreadable.ts',{'./shop':shop});
+  assert.equal(products.length,3);
+  process.env.INKTHREADABLE_REALITY_ART_URL=shop.SHOP_URL+'/shop/photos/reality-book-art.png';
+  process.env.INKTHREADABLE_TOTE_PN='STAU773-BLK';
+  products.forEach(p=>{process.env[p.priceEnv]='price_'+p.slug;assert.equal(shop.getProductColour(p.slug,'white'),undefined);});
+  const items=products.map(p=>({slug:p.slug,colour:'black',quantity:1,...(p.kind==='hoodie'?{size:'2XL'}:p.kind==='shirt'?{size:'3XL'}:{})}));
+  assert.ok(basket.normaliseBasket(items));
+  assert.equal(basket.basketSubtotal(items),8497);
+  assert.equal(basket.basketDelivery('GB',items).amount,0);
+  assert.equal(basket.basketDelivery('US',items),null);
+  const session=fixture({metadata:basket.basketMetadata(items),line_items:{data:products.map(p=>({quantity:1,amount_total:p.pricePence,price:{id:process.env[p.priceEnv]}}))},amount_total:8497});
+  const order=supplier.buildSupplierOrder(session,3,items);
+  assert.deepEqual(Array.from(order.items,i=>i.pn),['JH001-JBK-2XL','STTW079-BLK-3XL','STAU773-BLK']);
+  assert.deepEqual(Array.from(order.items,i=>i.retailPrice),[39.99,24.99,19.99]);
+  products.forEach((p,i)=>{assert.equal(order.items[i].designs.front,process.env.INKTHREADABLE_REALITY_ART_URL);assert.equal(order.items[i].mockups.front,shop.SHOP_URL+'/shop/'+p.imagePrefix+'-detail.webp');assert.equal(shop.paidUnitPrice(p.slug,process.env[products[(i+1)%3].priceEnv]),null);});
+  assert.match(order.items[0].description,/220 mm wide/);
+  assert.equal(basket.normaliseBasket([{...items[0],size:'3XL'}]),null);
+});
+
+test('the supplier print PNG is public without exposing private order files', async()=>{
+  const calls=[];
+  const {GET}=load('src/app/shop/photos/[image]/route.ts',{'@vercel/blob':{get:async name=>{calls.push(name);return {statusCode:200,stream:null};}}});
+  const response=await GET(new Request('https://example.com'),{params:Promise.resolve({image:'reality-book-art.png'})});
+  assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'image/png');
+  assert.equal(calls[0],'shop-images/reality-book-art.png');
+  assert.equal((await GET(new Request('https://example.com'),{params:Promise.resolve({image:'orders.json'})})).status,404);
+  assert.equal(calls.length,1);
+});

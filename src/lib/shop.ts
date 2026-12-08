@@ -32,13 +32,16 @@ export const PLOT_MUG_PRODUCT = { ...MUG_PRODUCT, slug: 'came-for-the-plot-staye
 export const VAMPIRE_TOTE_PRODUCT = { ...TOTE_PRODUCTS[0], slug: 'my-book-boyfriend-bites-tote', name: 'My Book Boyfriend Bites.', priceEnv: 'STRIPE_VAMPIRE_TOTE_PRICE_ID', productEnv: 'STRIPE_VAMPIRE_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_VAMPIRE_TOTE_ART_URL', imagePrefix: 'vampire-boyfriend-tote' } as const;
 export const ORD_MUG_PRODUCT = { ...MUG_PRODUCT, slug: 'obsessive-reading-disorder-mug', name: "I've Got O.R.D.", priceEnv: 'STRIPE_ORD_MUG_PRICE_ID', productEnv: 'STRIPE_ORD_MUG_PRODUCT_ID', artEnv: 'INKTHREADABLE_ORD_MUG_ART_URL', imagePrefix: 'photos/ord-mug' } as const;
 
+export const IMPOSSIBLE_MUG_PRODUCT = { ...MUG_PRODUCT, slug: 'where-the-impossible-begins-mug', name: 'Where the Impossible Begins', priceEnv: 'STRIPE_IMPOSSIBLE_MUG_PRICE_ID', productEnv: 'STRIPE_IMPOSSIBLE_MUG_PRODUCT_ID', artEnv: 'INKTHREADABLE_IMPOSSIBLE_MUG_ART_URL', imagePrefix: 'impossible-begins-mug' } as const;
+export const BOOK_OCLOCK_MUG_PRODUCT = { ...MUG_PRODUCT, slug: 'its-book-oclock-mug', name: 'It’s Book O’Clock', priceEnv: 'STRIPE_BOOK_OCLOCK_MUG_PRICE_ID', productEnv: 'STRIPE_BOOK_OCLOCK_MUG_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOK_OCLOCK_MUG_ART_URL', imagePrefix: 'book-oclock-mug' } as const;
+
 export const REALITY_PRODUCTS = [
   { ...HOODIE_PRODUCT, slug: 'a-book-a-day-keeps-reality-away-hoodie', name: 'A Book a Day Keeps Reality Away', priceEnv: 'STRIPE_REALITY_HOODIE_PRICE_ID', productEnv: 'STRIPE_REALITY_HOODIE_PRODUCT_ID', artEnv: 'INKTHREADABLE_REALITY_ART_URL', imagePrefix: 'photos/reality-book-hoodie-v3' },
   { ...SHIRT_PRODUCT, slug: 'a-book-a-day-keeps-reality-away-t-shirt', name: 'A Book a Day Keeps Reality Away', priceEnv: 'STRIPE_REALITY_SHIRT_PRICE_ID', productEnv: 'STRIPE_REALITY_SHIRT_PRODUCT_ID', artEnv: 'INKTHREADABLE_REALITY_ART_URL', imagePrefix: 'photos/reality-book-shirt-v3' },
   { ...TOTE_PRODUCTS[0], slug: 'a-book-a-day-keeps-reality-away-tote', name: 'A Book a Day Keeps Reality Away', priceEnv: 'STRIPE_REALITY_TOTE_PRICE_ID', productEnv: 'STRIPE_REALITY_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_REALITY_ART_URL', imagePrefix: 'photos/reality-book-tote-v3' },
 ] as const;
 
-export const SHOP_PRODUCTS = [...REALITY_PRODUCTS, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
+export const SHOP_PRODUCTS = [...REALITY_PRODUCTS, BOOK_OCLOCK_MUG_PRODUCT, IMPOSSIBLE_MUG_PRODUCT, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
 export function validShirtSize(size: unknown): size is typeof SHIRT_SIZES[number] {
   return typeof size === 'string' && (SHIRT_SIZES as readonly string[]).includes(size);
 }

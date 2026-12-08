@@ -41,7 +41,12 @@ export const REALITY_PRODUCTS = [
   { ...TOTE_PRODUCTS[0], slug: 'a-book-a-day-keeps-reality-away-tote', name: 'A Book a Day Keeps Reality Away', priceEnv: 'STRIPE_REALITY_TOTE_PRICE_ID', productEnv: 'STRIPE_REALITY_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_REALITY_ART_URL', imagePrefix: 'photos/reality-book-tote-v3' },
 ] as const;
 
-export const SHOP_PRODUCTS = [...REALITY_PRODUCTS, BOOK_OCLOCK_MUG_PRODUCT, IMPOSSIBLE_MUG_PRODUCT, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
+export const BOOKS_OR_ME_PRODUCTS = [
+  { ...SHIRT_PRODUCT, slug: 'books-or-me-t-shirt', name: 'Books or Me', priceEnv: 'STRIPE_BOOKS_OR_ME_SHIRT_PRICE_ID', productEnv: 'STRIPE_BOOKS_OR_ME_SHIRT_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKS_OR_ME_SHIRT_ART_URL', imagePrefix: 'books-or-me-shirt' },
+  { ...TOTE_PRODUCTS[0], slug: 'books-or-me-tote', name: 'Books or Me', priceEnv: 'STRIPE_BOOKS_OR_ME_TOTE_PRICE_ID', productEnv: 'STRIPE_BOOKS_OR_ME_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKS_OR_ME_TOTE_ART_URL', imagePrefix: 'books-or-me-tote' },
+] as const;
+
+export const SHOP_PRODUCTS = [...BOOKS_OR_ME_PRODUCTS, ...REALITY_PRODUCTS, BOOK_OCLOCK_MUG_PRODUCT, IMPOSSIBLE_MUG_PRODUCT, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
 export function validShirtSize(size: unknown): size is typeof SHIRT_SIZES[number] {
   return typeof size === 'string' && (SHIRT_SIZES as readonly string[]).includes(size);
 }

@@ -4,10 +4,10 @@ import BooksOrMeProduct from '@/components/BooksOrMeProduct';
 import SportsProduct from '@/components/SportsProduct';
 import RealityProduct from '@/components/RealityProduct';
 import LiteraryProduct from '@/components/LiteraryProduct';
-import { BOOKS_OR_ME_PRODUCTS, SPORTS_PRODUCTS, LITERARY_PRODUCTS, REALITY_PRODUCTS, checkoutReady, hasColourOptions, productImagePrefix } from '@/lib/shop';
+import { BOOKVOYAGER_PRODUCTS, BOOKS_OR_ME_PRODUCTS, SPORTS_PRODUCTS, LITERARY_PRODUCTS, REALITY_PRODUCTS, checkoutReady, hasColourOptions, productImagePrefix } from '@/lib/shop';
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ sportsSlug: string }> };
-const routedProducts = [...SPORTS_PRODUCTS, ...LITERARY_PRODUCTS, ...REALITY_PRODUCTS, ...BOOKS_OR_ME_PRODUCTS];
+const routedProducts = [...SPORTS_PRODUCTS, ...LITERARY_PRODUCTS, ...REALITY_PRODUCTS, ...BOOKS_OR_ME_PRODUCTS, ...BOOKVOYAGER_PRODUCTS];
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { sportsSlug } = await params;
   const product = routedProducts.find(item => item.slug === sportsSlug);
@@ -21,7 +21,7 @@ export default async function SportsPage({ params }: Props) {
   if (!product) notFound();
   const booksOrMe = BOOKS_OR_ME_PRODUCTS.find(item => item.slug === product.slug);
   if (booksOrMe) return <BooksOrMeProduct product={booksOrMe}/>;
-  if (REALITY_PRODUCTS.some(item => item.slug === product.slug)) return <RealityProduct slug={product.slug} enabled={checkoutReady(product.slug)}/>;
+  if (REALITY_PRODUCTS.some(item => item.slug === product.slug) || BOOKVOYAGER_PRODUCTS.some(item => item.slug === product.slug)) return <RealityProduct slug={product.slug} enabled={checkoutReady(product.slug)}/>;
   if (LITERARY_PRODUCTS.some(item => item.slug === product.slug)) return <LiteraryProduct slug={product.slug} enabled={checkoutReady(product.slug)}/>;
   return <SportsProduct slug={product.slug} enabled={checkoutReady(product.slug)}/>;
 }

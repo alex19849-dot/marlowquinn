@@ -46,7 +46,13 @@ export const BOOKS_OR_ME_PRODUCTS = [
   { ...TOTE_PRODUCTS[0], slug: 'books-or-me-tote', name: 'Books or Me', priceEnv: 'STRIPE_BOOKS_OR_ME_TOTE_PRICE_ID', productEnv: 'STRIPE_BOOKS_OR_ME_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKS_OR_ME_TOTE_ART_URL', imagePrefix: 'books-or-me-tote' },
 ] as const;
 
-export const SHOP_PRODUCTS = [...BOOKS_OR_ME_PRODUCTS, ...REALITY_PRODUCTS, BOOK_OCLOCK_MUG_PRODUCT, IMPOSSIBLE_MUG_PRODUCT, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
+export const BOOKVOYAGER_PRODUCTS = [
+  { ...HOODIE_PRODUCT, slug: 'bookvoyager-hoodie', name: 'Bookvoyager', imagePrefix: 'bookvoyager-hoodie', priceEnv: 'STRIPE_BOOKVOYAGER_HOODIE_PRICE_ID', productEnv: 'STRIPE_BOOKVOYAGER_HOODIE_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKVOYAGER_ART_URL' },
+  { ...SHIRT_PRODUCT, slug: 'bookvoyager-t-shirt', name: 'Bookvoyager', imagePrefix: 'bookvoyager-shirt', priceEnv: 'STRIPE_BOOKVOYAGER_SHIRT_PRICE_ID', productEnv: 'STRIPE_BOOKVOYAGER_SHIRT_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKVOYAGER_ART_URL' },
+  { ...TOTE_PRODUCTS[0], slug: 'bookvoyager-tote', name: 'Bookvoyager', imagePrefix: 'bookvoyager-tote', priceEnv: 'STRIPE_BOOKVOYAGER_TOTE_PRICE_ID', productEnv: 'STRIPE_BOOKVOYAGER_TOTE_PRODUCT_ID', artEnv: 'INKTHREADABLE_BOOKVOYAGER_ART_URL' },
+] as const;
+
+export const SHOP_PRODUCTS = [...BOOKVOYAGER_PRODUCTS, ...BOOKS_OR_ME_PRODUCTS, ...REALITY_PRODUCTS, BOOK_OCLOCK_MUG_PRODUCT, IMPOSSIBLE_MUG_PRODUCT, ...LITERARY_PRODUCTS, ...TOTE_PRODUCTS, SHIRT_PRODUCT, FICTIONAL_SHIRT_PRODUCT, ...SPORTS_PRODUCTS, ORD_MUG_PRODUCT, MUG_PRODUCT, PLOT_MUG_PRODUCT, VAMPIRE_TOTE_PRODUCT, BUTTERFLY_HOODIE_PRODUCT, HOODIE_PRODUCT] as const;
 export function validShirtSize(size: unknown): size is typeof SHIRT_SIZES[number] {
   return typeof size === 'string' && (SHIRT_SIZES as readonly string[]).includes(size);
 }

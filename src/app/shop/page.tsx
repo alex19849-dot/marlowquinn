@@ -1,3 +1,4 @@
+import { ShopEvent } from '@/components/ShopEvents';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -6,7 +7,7 @@ import { checkoutReady, SHOP_PRODUCTS, hasColourOptions, productImagePrefix } fr
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'The Bookish Shop',
-  description: 'Browse cheeky bookish mugs, organic cotton totes and T-shirts. Find your next Marlow Quinn favourite, with UK delivery included.',
+  description: 'Browse cheeky bookish mugs, organic cotton totes, T-shirts and hoodies. Find your next Marlow Quinn favourite, with UK delivery included.',
   alternates: { canonical: '/shop' },
 };
 const categories = [
@@ -42,7 +43,7 @@ export default async function ShopPage({ searchParams }: Props) {
     <section className="shop-intro shop-editorial"><div className="shop-editorial-copy">
       <p className="eyebrow">The Marlow Quinn shop</p>
       <h1>Good books.<br/><em>Questionable company.</em></h1>
-      <p>For the plot. For the men. For the readers who never keep it innocent.</p><a href="#collection" className="button-primary">Find your next favourite</a>
+      <p>For the plot. For the men. For the readers who never keep it innocent.</p><a href="#collection" className="button-primary">Browse the collection</a>
       <div className="shop-promises"><span>UK delivery included</span><span>Made to order</span><span>Secure checkout</span></div>
     </div><Link href="/shop/good-books-bad-intentions-hoodie" className="shop-editorial-image"><Image src="/shop/literary-moth-hoodie-editorial.webp" alt="Black Good Books. Bad Intentions. moth hoodie laid flat with its print clearly visible" width={1254} height={1254} priority sizes="(max-width:767px) 100vw, 520px"/><span><span>Meet your new reading uniform</span><strong>The literary moth hoodie</strong><span>£39.99 · UK delivery included</span></span></Link></section>
     <section id="collection" className="shop-catalogue" aria-labelledby="collection-heading">
@@ -53,6 +54,9 @@ export default async function ShopPage({ searchParams }: Props) {
         })}
       </nav>
       <div className="shop-catalogue-heading"><div><p className="eyebrow">Pick your kind of trouble</p><h2 id="collection-heading">{category.key === 'all' ? 'The bookish collection' : category.label}</h2></div><p className="shop-product-count">{collection.length > pageSize ? `${first + 1}–${Math.min(first + pageSize, collection.length)} of ${collection.length}` : collection.length} {collection.length === 1 ? 'favourite' : 'favourites'}</p></div>
+      <ShopEvent key={category.key + '-' + page} name="view_item_list" rows={products.map(p => ({
+        slug: p.slug, colour: p.kind === 'mug' ? 'white' : 'black', quantity: 1,
+      }))} />
       <div className="shop-collection">{products.map((product, index) => {
         const open = checkoutReady(product.slug);
         const mug = product.kind === 'mug';

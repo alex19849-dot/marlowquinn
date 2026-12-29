@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AnalyticsChoice from "@/components/AnalyticsChoice";
 import "./globals.css";
+import "./reader-shop.css";
 import BasketProvider from '@/components/BasketProvider';
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";

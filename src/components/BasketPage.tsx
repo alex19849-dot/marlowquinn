@@ -1,4 +1,5 @@
 'use client';
+import { ShopEvent, trackShop } from './ShopEvents';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -21,12 +22,13 @@ export default function BasketPage() {
       const result = await response.json();
       if (!response.ok || typeof result.url !== 'string') throw new Error(result.message || 'Checkout could not open.');
       const url = new URL(result.url); if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Checkout could not open.');
+      trackShop('begin_checkout', items);
       window.location.assign(url.href);
-    } catch (cause) { setError(cause instanceof Error && cause.name !== 'TimeoutError' ? cause.message : 'Checkout took too long. Your basket is saved. Please try again.'); setPending(false); }
+    } catch (cause) { trackShop('checkout_error', items); setError(cause instanceof Error && cause.name !== 'TimeoutError' ? cause.message : 'Checkout took too long. Your basket is saved. Please try again.'); setPending(false); }
   }
   if (!ready) return <p className="muted" role="status">Opening your basket…</p>;
   if (!items.length) return <section className="basket-empty"><span aria-hidden="true">♡</span><h2>A little room for temptation.</h2><p>Your basket is empty. Let’s fix that.</p><Link className="button-primary" href="/shop">Explore the shop</Link></section>;
-  return <div className="basket-layout"><section className="basket-items" aria-label="Basket items"><p className="basket-count">{count} {count === 1 ? 'item' : 'items'} in your basket</p>{items.map(item => {
+  return <div className="basket-layout"><ShopEvent name="view_cart" rows={items}/><section className="basket-items" aria-label="Basket items"><p className="basket-count">{count} {count === 1 ? 'item' : 'items'} in your basket</p>{items.map(item => {
     const product = getToteProduct(item.slug)!; const key = basketKey(item);
     return <article className="basket-item" key={key}>
       <Link href={'/shop/' + item.slug} tabIndex={-1} aria-hidden="true"><Image src={'/shop/' + productImagePrefix(item.slug, item.colour) + '-detail.webp'} alt="" width={180} height={180}/></Link>

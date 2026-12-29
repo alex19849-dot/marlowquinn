@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'Good Books. Bad Intentions. Black Hoodie',
   description: 'A black AWDis College Hoodie with a richly coloured literary moth and ivory lettering. XS to 2XL. £39.99 with UK delivery included.',
   alternates: { canonical: '/shop/good-books-bad-intentions-hoodie' },
-  openGraph: { images: [{ url: '/shop/literary-moth-hoodie-detail.webp', width: 1254, height: 1254, alt: 'Literary moth print on a black hoodie' }] },
+  openGraph: { images: [{ url: '/shop/literary-moth-hoodie-editorial.webp', width: 1254, height: 1254, alt: 'Literary moth print on a black hoodie' }] },
 };
 const measurements = [
   { name: 'Half chest', values: [49, 51, 56, 61, 65, 69] },

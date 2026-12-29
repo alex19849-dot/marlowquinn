@@ -20,7 +20,9 @@ export async function GET() {
         tag('id', product.slug + (size ? '-' + size : '')),
         tag('title', `${product.name} ${unisexShirt ? "Unisex T-Shirt" : types[product.kind]}${size ? ' - ' + size : ''}`),
         tag('description', `${product.name}. ${unisexShirt ? "Black unisex Stanley/Stella Creator 2.0 T-shirt, 180gsm organic cotton, with an ivory and magenta vintage paperback print. Made to order, UK tracked delivery included." : descriptions[product.kind]}`),
-        tag('link', link), tag('image_link', `${SHOP_URL}/shop/${productImagePrefix(product.slug, colour)}-${product.kind === 'mug' ? (product.imagePrefix === 'rainbow-plot-mug' ? 'editorial' : 'model') : 'detail'}.webp`),
+        tag('link', link), tag('image_link', `${SHOP_URL}/shop/${productImagePrefix(product.slug, colour)}-${['literary-moth-hoodie', 'good-manners-shirt', 'filthy-bookshelf', 'rainbow-plot-mug'].includes(product.imagePrefix) ? 'editorial' : product.kind === 'mug' ? 'model' : 'detail'}.webp`),
+        ...(['literary-moth-hoodie', 'good-manners-shirt', 'filthy-bookshelf'].includes(product.imagePrefix)
+          ? [tag('additional_image_link', `${SHOP_URL}/shop/${product.imagePrefix}-detail.webp`)] : []),
         tag('price', (product.pricePence / 100).toFixed(2) + ' GBP'),
         tag('availability', checkoutReady(product.slug) ? 'in_stock' : 'out_of_stock'),
         tag('condition', 'new'), tag('brand', 'Marlow Quinn'), tag('identifier_exists', 'no'), tag('color', colour),

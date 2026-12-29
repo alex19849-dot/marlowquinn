@@ -1,4 +1,5 @@
 'use client';
+import { trackShop } from './ShopEvents';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { BasketItem, basketKey, normaliseBasket } from '@/lib/basket';
 const storageKey = 'marlow-quinn-basket-v1';
@@ -16,7 +17,11 @@ export default function BasketProvider({ children }: { children: React.ReactNode
   }, []);
   function save(value: BasketItem[]) { setItems(value); try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch { /* A private browser can still use an in-memory basket. */ } }
   function add(item: BasketItem) { const next = normaliseBasket([...items, item]); if (!next) return false; save(next); return true; }
-  function update(key: string, quantity: number) { const next = items.map(item => basketKey(item) === key ? { ...item, quantity } : item).filter(item => item.quantity > 0); const valid = next.length ? normaliseBasket(next) : []; if (valid) save(valid); }
+  function update(key: string, quantity: number) { const next = items.map(item => basketKey(item) === key ? { ...item, quantity } : item).filter(item => item.quantity > 0); const valid = next.length ? normaliseBasket(next) : []; if (valid) {
+    const previous = items.find(item => basketKey(item) === key);
+    save(valid);
+    if (previous && quantity !== previous.quantity) trackShop(quantity > previous.quantity ? 'add_to_cart' : 'remove_from_cart', [{...previous, quantity: Math.abs(quantity-previous.quantity)}]);
+  } }
   const clearPurchased = useCallback((purchased: BasketItem[], session: string) => {
     try {
       if (localStorage.getItem('mq-paid-' + session)) return;

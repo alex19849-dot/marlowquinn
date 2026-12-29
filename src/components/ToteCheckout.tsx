@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MAX_TOTE_QUANTITY, TOTE_SLUG, getToteProduct, productSizes, productImagePrefix, SHOP_URL } from '@/lib/shop';
+import { MAX_TOTE_QUANTITY, TOTE_SLUG, getToteProduct, productSizes, productImagePrefix, SHOP_URL, isUnisexShirt } from '@/lib/shop';
 import { money } from '@/lib/basket';
 import { useBasket } from './BasketProvider';
 
@@ -38,7 +38,7 @@ export default function ToteCheckout({ enabled, productSlug = TOTE_SLUG, colour 
       {sized && <div className="shirt-size-field"><label htmlFor="shirt-size">Size</label><select id="shirt-size" required value={size} onChange={event => { setSize(event.target.value); setAdded(false); setMessage(''); }}><option value="" disabled>Choose your size</option>{productSizes(productSlug).map(value => <option key={value} value={value}>{value}</option>)}</select></div>}
       <div><label htmlFor="tote-quantity">Quantity</label><select id="tote-quantity" value={quantity} onChange={event => { setQuantity(Number(event.target.value)); setAdded(false); setMessage(''); }}>{Array.from({ length: MAX_TOTE_QUANTITY }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></div>
     </div>
-    {sized && <p className="fit-note"><a className="text-link" href="#size-guide">Size guide</a><span>{product.kind === 'hoodie' ? 'Classic unisex fit' : 'Women’s fitted cut'}</span></p>}
+    {sized && <p className="fit-note"><a className="text-link" href="#size-guide">Size guide</a><span>{product.kind === 'hoodie' ? 'Classic unisex fit' : isUnisexShirt(productSlug) ? 'Unisex regular fit' : 'Women’s fitted cut'}</span></p>}
     <button type="submit" className="button-primary" disabled={!basket.ready}>Add to basket</button>
     <p className="form-message" role="status" data-error={Boolean(message && !added)}>{message}</p>
     {added && <div className="added-actions"><Link className="button-secondary" href="/shop/basket">View basket & checkout</Link><Link className="text-link" href="/shop">Keep browsing</Link></div>}

@@ -1,7 +1,7 @@
 import type { BasketItem } from './basket';
 import { createHash } from 'node:crypto';
 import type Stripe from 'stripe';
-import { getToteProduct, IMPOSSIBLE_MUG_PRODUCT, validProductSize, getProductColour, productImagePrefix, hasColourOptions, paidUnitPrice } from './shop';
+import { getToteProduct, IMPOSSIBLE_MUG_PRODUCT, validProductSize, getProductColour, productImagePrefix, hasColourOptions, paidUnitPrice, isUnisexShirt } from './shop';
 
 type SupplierOrder = { external_id: string; brand: string | undefined; buyer_email: string | undefined; comments: string; shipping_address: { firstName: string | undefined; lastName: string; address1: string; address2: string; city: string; county: string; postcode: string; country: string; phone1: string }; shipping: { shippingMethod: string }; items: { pn: string | undefined; quantity: number; retailPrice: number; retailCurrency: string; description: string; designs: { front: string | undefined }; mockups: { front: string } }[] };
 
@@ -16,6 +16,7 @@ export function buildSupplierOrder(session: Stripe.Checkout.Session, quantity: n
   const colour = getProductColour(product.slug, session.metadata?.website_colour);
   if (!colour) throw new Error('Invalid product colour.');
   const mug = product.kind === 'mug';
+  const unisexShirt = isUnisexShirt(product.slug);
   const hoodie = product.kind === 'hoodie';
   const courier = mug && quantity >= 5 && session.collected_information?.shipping_details?.address?.country !== 'GB';
   const colourCode = colour === 'white' ? 'WHI' : 'BLK';
@@ -40,8 +41,8 @@ export function buildSupplierOrder(session: Stripe.Checkout.Session, quantity: n
     },
     shipping: { shippingMethod: courier ? 'courier' : 'recorded' },
     items: [{
-      pn: hoodie ? `JH001-JBK-${size}` : mug ? 'MUG-CER-WHI' : product.kind === 'shirt' ? `STTW079-${colourCode}-${size}` : hasColourOptions(product.slug) ? `STAU773-${colourCode}` : process.env.INKTHREADABLE_TOTE_PN, quantity, retailPrice: (paidUnitPrice(product.slug, session.line_items?.data?.[0]?.price?.id) ?? product.pricePence) / 100, retailCurrency: 'GBP',
-      description: hoodie ? `Black AWDis College Hoodie, size ${size}. Front DTG print, centred on chest above kangaroo pocket, ${['a-book-a-day-keeps-reality-away-hoodie', 'bookvoyager-hoodie'].includes(product.slug) ? 220 : 260} mm wide. Preserve supplied artwork and aspect ratio; do not crop. Plain back.` : mug ? `11oz glossy white ceramic mug. Dye sublimation. Print the supplied 200 x 90 mm wrap at its exact size, ${product.slug === IMPOSSIBLE_MUG_PRODUCT.slug ? 'preserving the full wrap artwork' : 'with the same design on both sides'}. Do not stretch, crop or enlarge to fill the mug.` : product.kind === 'shirt' ? `${colour === 'white' ? 'White' : 'Black'} Stella Expresser 2.0, size ${size}. Front DTG print, centred, maximum 260 mm wide by 300 mm high. Preserve the artwork aspect ratio.` : 'Front DTG print, centred, 220 mm wide. Preserve the artwork aspect ratio.',
+      pn: hoodie ? `JH001-JBK-${size}` : mug ? 'MUG-CER-WHI' : product.kind === 'shirt' ? `${unisexShirt ? "STTU169" : "STTW079"}-${colourCode}-${size}` : hasColourOptions(product.slug) ? `STAU773-${colourCode}` : process.env.INKTHREADABLE_TOTE_PN, quantity, retailPrice: (paidUnitPrice(product.slug, session.line_items?.data?.[0]?.price?.id) ?? product.pricePence) / 100, retailCurrency: 'GBP',
+      description: hoodie ? `Black AWDis College Hoodie, size ${size}. Front DTG print, centred on chest above kangaroo pocket, ${['a-book-a-day-keeps-reality-away-hoodie', 'bookvoyager-hoodie'].includes(product.slug) ? 220 : 260} mm wide. Preserve supplied artwork and aspect ratio; do not crop. Plain back.` : mug ? `11oz glossy white ceramic mug. Dye sublimation. Print the supplied 200 x 90 mm wrap at its exact size, ${product.slug === IMPOSSIBLE_MUG_PRODUCT.slug ? 'preserving the full wrap artwork' : 'with the same design on both sides'}. Do not stretch, crop or enlarge to fill the mug.` : unisexShirt ? `Black Stanley/Stella Creator 2.0, size ${size}. Front DTG print, centred, maximum 260 mm wide by 360 mm high. Preserve the artwork aspect ratio.` : product.kind === 'shirt' ? `${colour === 'white' ? 'White' : 'Black'} Stella Expresser 2.0, size ${size}. Front DTG print, centred, maximum 260 mm wide by 300 mm high. Preserve the artwork aspect ratio.` : 'Front DTG print, centred, 220 mm wide. Preserve the artwork aspect ratio.',
       designs: { front: process.env[product.artEnv] },
       mockups: { front: `https://www.marlowquinn.com/shop/${productImagePrefix(product.slug, colour)}-${mug ? 'model' : 'detail'}.webp` },
     }],
